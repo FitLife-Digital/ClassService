@@ -1,55 +1,58 @@
-namespace ClassService.Domain;
+using MongoDB.Bson;
 
-public enum ClassStatus
-{
-    Scheduled,
-    Cancelled
-}
+namespace ClassService.Domain;
 
 public class FitnessClass
 {
-    public Guid Id { get; }
+    public string Id { get; private set; }
     public string Name { get; private set; }
-    public string Trainer { get; private set; }
+    public string? Description { get; private set; }
+    public string Center { get; private set; }
+    public string? Room { get; private set; }
+    public string? TrainerName { get; private set; }
     public TimeSlot TimeSlot { get; private set; }
     public int Capacity { get; private set; }
-    public ClassStatus Status { get; private set; }
+    public DateTime CreatedAt { get; private set; }
 
-    public FitnessClass(string name, string trainer, TimeSlot timeSlot, int capacity)
+    public FitnessClass(string name, string? description, string center, string? room,
+        string? trainerName, TimeSlot timeSlot, int capacity)
     {
-        if (capacity <= 0)
-        throw new ArgumentException("Capacity must be greater than zero.", nameof(capacity));
-        if (string.IsNullOrWhiteSpace(name))
-        throw new ArgumentException("Name is required.", nameof(name));
-        Id = Guid.NewGuid();
+        Validate(name, center, capacity);
+
+        Id = ObjectId.GenerateNewId().ToString();
         Name = name;
-        Trainer = trainer;
+        Description = description;
+        Center = center;
+        Room = room;
+        TrainerName = trainerName;
         TimeSlot = timeSlot;
         Capacity = capacity;
-        Status = ClassStatus.Scheduled;
+        CreatedAt = DateTime.UtcNow;
     }
 
-     public void Cancel()
+    public void Update(string name, string? description, string center, string? room,
+        string? trainerName, TimeSlot timeSlot, int capacity)
     {
-         if (Status == ClassStatus.Cancelled)
-            throw new InvalidOperationException("Class is already cancelled.");
+        Validate(name, center, capacity);
 
-        Status = ClassStatus.Cancelled;
+        Name = name;
+        Description = description;
+        Center = center;
+        Room = room;
+        TrainerName = trainerName;
+        TimeSlot = timeSlot;
+        Capacity = capacity;
     }
 
-    public void ChangeCapacity(int newCapacity)
+    public bool HasStarted(DateTime now) => TimeSlot.Start <= now;
+
+    private static void Validate(string name, string center, int capacity)
     {
-       if (newCapacity <= 0)
-            throw new ArgumentException("Capacity must be greater than zero.", nameof(newCapacity));
-
-        Capacity = newCapacity;
-    }
-
-    public void Reschedule(TimeSlot newTimeSlot)
-    {
-         if (Status == ClassStatus.Cancelled)
-            throw new InvalidOperationException("A cancelled class cannot be rescheduled.");
-
-        TimeSlot = newTimeSlot;
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 100)
+            throw new ArgumentException("Name is required and can be at most 100 characters.", nameof(name));
+        if (string.IsNullOrWhiteSpace(center))
+            throw new ArgumentException("Center is required.", nameof(center));
+        if (capacity < 1 || capacity > 200)
+            throw new ArgumentException("Capacity must be between 1 and 200.", nameof(capacity));
     }
 }

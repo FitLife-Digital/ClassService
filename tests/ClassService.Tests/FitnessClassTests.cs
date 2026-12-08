@@ -6,97 +6,98 @@ public class FitnessClassTests
 {
     private static TimeSlot CreateTimeSlot()
     {
-        var start = new DateTime(2026, 12, 10, 18, 0, 0);
-        return new TimeSlot(start, start.AddHours(1));
+        var start = new DateTime(2026, 12, 10, 17, 0, 0, DateTimeKind.Utc);
+        return new TimeSlot(start, start.AddMinutes(45));
     }
 
-    [Fact]
-    public void Create_ValidClass_HasIdAndStatusScheduled()
-    {
-        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
+    private static FitnessClass CreateClass(int capacity = 20, string name = "Spinning", string center = "Aarhus C")
+        => new FitnessClass(name, null, center, "Sal 1", "Mette", CreateTimeSlot(), capacity);
 
-        Assert.NotEqual(Guid.Empty, fitnessClass.Id);
-        Assert.Equal(ClassStatus.Scheduled, fitnessClass.Status);
+    [Fact]
+    public void Create_ValidClass_HasObjectIdAndCreatedAt()
+    {
+        var fitnessClass = CreateClass();
+
+        Assert.Matches("^[a-f0-9]{24}$", fitnessClass.Id);
+        Assert.NotEqual(default, fitnessClass.CreatedAt);
     }
 
-    [Fact]
-    public void Create_CapacityZero_ThrowsArgumentException()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(200)]
+    public void Create_CapacityAtLimits_IsAllowed(int capacity)
     {
-        Assert.Throws<ArgumentException>(() =>
-            new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 0));
+        var fitnessClass = CreateClass(capacity: capacity);
+
+        Assert.Equal(capacity, fitnessClass.Capacity);
     }
 
-    [Fact]
-    public void Create_NegativeCapacity_ThrowsArgumentException()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    [InlineData(201)]
+    public void Create_CapacityOutsideLimits_ThrowsArgumentException(int capacity)
     {
-        Assert.Throws<ArgumentException>(() =>
-            new FitnessClass("Spinning", "Mads", CreateTimeSlot(), -5));
+        Assert.Throws<ArgumentException>(() => CreateClass(capacity: capacity));
     }
 
     [Fact]
     public void Create_EmptyName_ThrowsArgumentException()
     {
-        Assert.Throws<ArgumentException>(() =>
-            new FitnessClass("", "Mads", CreateTimeSlot(), 20));
-    }
-
-        [Fact]
-    public void Cancel_ScheduledClass_StatusIsCancelled()
-    {
-        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
-
-        fitnessClass.Cancel();
-
-        Assert.Equal(ClassStatus.Cancelled, fitnessClass.Status);
+        Assert.Throws<ArgumentException>(() => CreateClass(name: ""));
     }
 
     [Fact]
-    public void Cancel_AlreadyCancelled_ThrowsInvalidOperationException()
+    public void Create_NameOver100Characters_ThrowsArgumentException()
     {
-        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
-        fitnessClass.Cancel();
-
-        Assert.Throws<InvalidOperationException>(() => fitnessClass.Cancel());
+        Assert.Throws<ArgumentException>(() => CreateClass(name: new string('a', 101)));
     }
 
     [Fact]
-    public void ChangeCapacity_ValidValue_CapacityIsChanged()
+    public void Create_EmptyCenter_ThrowsArgumentException()
     {
-        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
-
-        fitnessClass.ChangeCapacity(25);
-
-        Assert.Equal(25, fitnessClass.Capacity);
+        Assert.Throws<ArgumentException>(() => CreateClass(center: ""));
     }
 
     [Fact]
-    public void ChangeCapacity_Zero_ThrowsArgumentException()
+    public void Update_ValidValues_ChangesClass()
     {
-        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
-
-        Assert.Throws<ArgumentException>(() => fitnessClass.ChangeCapacity(0));
-    }
-
-    [Fact]
-    public void Reschedule_ScheduledClass_TimeSlotIsChanged()
-    {
-        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
-        var newStart = new DateTime(2026, 12, 11, 10, 0, 0);
+        var fitnessClass = CreateClass();
+        var newStart = new DateTime(2026, 12, 11, 10, 0, 0, DateTimeKind.Utc);
         var newSlot = new TimeSlot(newStart, newStart.AddHours(1));
 
-        fitnessClass.Reschedule(newSlot);
+        fitnessClass.Update("Yoga", "Rolig yoga", "Aarhus N", "Sal 2", "Jonas", newSlot, 15);
 
+        Assert.Equal("Yoga", fitnessClass.Name);
+        Assert.Equal("Aarhus N", fitnessClass.Center);
         Assert.Equal(newSlot, fitnessClass.TimeSlot);
+        Assert.Equal(15, fitnessClass.Capacity);
     }
 
     [Fact]
-    public void Reschedule_CancelledClass_ThrowsInvalidOperationException()
+    public void Update_CapacityZero_ThrowsArgumentException()
     {
-        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
-        fitnessClass.Cancel();
-        var newStart = new DateTime(2026, 12, 11, 10, 0, 0);
-        var newSlot = new TimeSlot(newStart, newStart.AddHours(1));
+        var fitnessClass = CreateClass();
 
-        Assert.Throws<InvalidOperationException>(() => fitnessClass.Reschedule(newSlot));
+        Assert.Throws<ArgumentException>(() =>
+            fitnessClass.Update("Spinning", null, "Aarhus C", null, null, CreateTimeSlot(), 0));
+    }
+
+    [Fact]
+    public void HasStarted_NowAfterStart_ReturnsTrue()
+    {
+        var fitnessClass = CreateClass();
+        var now = new DateTime(2026, 12, 10, 17, 10, 0, DateTimeKind.Utc);
+
+        Assert.True(fitnessClass.HasStarted(now));
+    }
+
+    [Fact]
+    public void HasStarted_NowBeforeStart_ReturnsFalse()
+    {
+        var fitnessClass = CreateClass();
+        var now = new DateTime(2026, 12, 10, 16, 0, 0, DateTimeKind.Utc);
+
+        Assert.False(fitnessClass.HasStarted(now));
     }
 }
