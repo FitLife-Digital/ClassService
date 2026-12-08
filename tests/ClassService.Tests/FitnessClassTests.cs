@@ -39,4 +39,64 @@ public class FitnessClassTests
         Assert.Throws<ArgumentException>(() =>
             new FitnessClass("", "Mads", CreateTimeSlot(), 20));
     }
+
+        [Fact]
+    public void Cancel_ScheduledClass_StatusIsCancelled()
+    {
+        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
+
+        fitnessClass.Cancel();
+
+        Assert.Equal(ClassStatus.Cancelled, fitnessClass.Status);
+    }
+
+    [Fact]
+    public void Cancel_AlreadyCancelled_ThrowsInvalidOperationException()
+    {
+        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
+        fitnessClass.Cancel();
+
+        Assert.Throws<InvalidOperationException>(() => fitnessClass.Cancel());
+    }
+
+    [Fact]
+    public void ChangeCapacity_ValidValue_CapacityIsChanged()
+    {
+        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
+
+        fitnessClass.ChangeCapacity(25);
+
+        Assert.Equal(25, fitnessClass.Capacity);
+    }
+
+    [Fact]
+    public void ChangeCapacity_Zero_ThrowsArgumentException()
+    {
+        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
+
+        Assert.Throws<ArgumentException>(() => fitnessClass.ChangeCapacity(0));
+    }
+
+    [Fact]
+    public void Reschedule_ScheduledClass_TimeSlotIsChanged()
+    {
+        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
+        var newStart = new DateTime(2026, 12, 11, 10, 0, 0);
+        var newSlot = new TimeSlot(newStart, newStart.AddHours(1));
+
+        fitnessClass.Reschedule(newSlot);
+
+        Assert.Equal(newSlot, fitnessClass.TimeSlot);
+    }
+
+    [Fact]
+    public void Reschedule_CancelledClass_ThrowsInvalidOperationException()
+    {
+        var fitnessClass = new FitnessClass("Spinning", "Mads", CreateTimeSlot(), 20);
+        fitnessClass.Cancel();
+        var newStart = new DateTime(2026, 12, 11, 10, 0, 0);
+        var newSlot = new TimeSlot(newStart, newStart.AddHours(1));
+
+        Assert.Throws<InvalidOperationException>(() => fitnessClass.Reschedule(newSlot));
+    }
 }

@@ -28,4 +28,28 @@ public class FitnessClass
         Capacity = capacity;
         Status = ClassStatus.Scheduled;
     }
+
+     public void Cancel()
+    {
+         if (Status == ClassStatus.Cancelled)
+            throw new InvalidOperationException("Class is already cancelled.");
+
+        Status = ClassStatus.Cancelled;
+    }
+
+    public void ChangeCapacity(int newCapacity)
+    {
+       if (newCapacity <= 0)
+            throw new ArgumentException("Capacity must be greater than zero.", nameof(newCapacity));
+
+        Capacity = newCapacity;
+    }
+
+    public void Reschedule(TimeSlot newTimeSlot)
+    {
+         if (Status == ClassStatus.Cancelled)
+            throw new InvalidOperationException("A cancelled class cannot be rescheduled.");
+
+        TimeSlot = newTimeSlot;
+    }
 }
