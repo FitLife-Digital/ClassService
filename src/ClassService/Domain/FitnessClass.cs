@@ -14,6 +14,15 @@ public class FitnessClass
     public int Capacity { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
+        // Bruges kun af MongoDB, når et hold læses fra databasen
+    private FitnessClass()
+    {
+        Id = string.Empty;
+        Name = string.Empty;
+        Center = string.Empty;
+        TimeSlot = null!;
+    }
+
     public FitnessClass(string name, string? description, string center, string? room,
         string? trainerName, TimeSlot timeSlot, int capacity)
     {
