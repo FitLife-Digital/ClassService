@@ -4,6 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using VaultSharp;
 using VaultSharp.V1.AuthMethods.Token;
 using VaultSharp.V1.Commons;
+using ClassService.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,7 @@ Secret<SecretData> jwtSecret =
 
 string myIssuer = jwtSecret.Data.Data["Issuer"].ToString()!;
 string mySecret = jwtSecret.Data.Data["Secret"].ToString()!;
+
 // Add services to the container.
 
 builder.Services
@@ -57,6 +59,7 @@ builder.Services
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<IFitnessClassRepository, FitnessClassRepository>();
 
 var app = builder.Build();
 
@@ -71,5 +74,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 
 app.Run();
