@@ -36,6 +36,7 @@ Secret<SecretData> jwtSecret =
 
 string myIssuer = jwtSecret.Data.Data["Issuer"].ToString()!;
 string mySecret = jwtSecret.Data.Data["Secret"].ToString()!;
+
 // Add services to the container.
 
 builder.Services
