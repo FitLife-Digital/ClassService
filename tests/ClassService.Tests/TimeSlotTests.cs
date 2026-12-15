@@ -2,28 +2,29 @@ using ClassService.Domain;
 
 namespace ClassService.Tests;
 
+[TestClass]
 public class TimeSlotTests
 {
-    [Fact]
+    [TestMethod]
     public void Create_EndBeforeStart_ThrowsArgumentException()
     {
         var start = new DateTime(2026, 12, 10, 18, 0, 0);
         var end = start.AddHours(-1);
 
-        Assert.Throws<ArgumentException>(() => new TimeSlot(start, end));
+        Assert.ThrowsExactly<ArgumentException>(() => new TimeSlot(start, end));
     }
 
 
-    [Fact]
+    [TestMethod]
     public void Create_EndEqualsStart_ThrowsArgumentException()
     {
         var start = new DateTime(2026, 12, 10, 18, 0, 0);
         var end = start;
 
-        Assert.Throws<ArgumentException>(() => new TimeSlot(start, end));
+        Assert.ThrowsExactly<ArgumentException>(() => new TimeSlot(start, end));
     }
 
-    [Fact]
+    [TestMethod]
     public void Create_ValidTimes_SetsStartAndEnd()
     {
         var start = new DateTime(2026, 12, 10, 18, 0, 0);
@@ -31,11 +32,11 @@ public class TimeSlotTests
 
         var slot = new TimeSlot(start, end);
 
-        Assert.Equal(start, slot.Start);
-        Assert.Equal(end, slot.End);
+        Assert.AreEqual(start, slot.Start);
+        Assert.AreEqual(end, slot.End);
     }
 
-    [Fact]
+    [TestMethod]
     public void Equals_SameStartAndEnd_AreEqual()
     {
         var start = new DateTime(2026, 12, 10, 18, 0, 0);
@@ -45,7 +46,7 @@ public class TimeSlotTests
         var slot1 = new TimeSlot(start, end);
         var slot2 = new TimeSlot(start, end);
         
-        Assert.Equal(slot1, slot2);
+        Assert.AreEqual(slot1, slot2);
     }
 
 }
