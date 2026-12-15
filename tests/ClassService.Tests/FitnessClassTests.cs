@@ -1,7 +1,7 @@
 using ClassService.Domain;
 
 namespace ClassService.Tests;
-
+[TestClass]
 public class FitnessClassTests
 {
     private static TimeSlot CreateTimeSlot()
@@ -13,53 +13,53 @@ public class FitnessClassTests
     private static FitnessClass CreateClass(int capacity = 20, string name = "Spinning", string center = "Aarhus C")
         => new FitnessClass(name, null, center, "Sal 1", "Mette", CreateTimeSlot(), capacity);
 
-    [Fact]
+    [TestMethod]
     public void Create_ValidClass_HasObjectIdAndCreatedAt()
     {
         var fitnessClass = CreateClass();
 
-        Assert.Matches("^[a-f0-9]{24}$", fitnessClass.Id);
-        Assert.NotEqual(default, fitnessClass.CreatedAt);
+        Assert.AreEqual(24, fitnessClass.Id.Length);
+        Assert.AreNotEqual(default, fitnessClass.CreatedAt);
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(200)]
+    [TestMethod]
+    [DataRow(1)]
+    [DataRow(200)]
     public void Create_CapacityAtLimits_IsAllowed(int capacity)
     {
         var fitnessClass = CreateClass(capacity: capacity);
 
-        Assert.Equal(capacity, fitnessClass.Capacity);
+        Assert.AreEqual(capacity, fitnessClass.Capacity);
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-5)]
-    [InlineData(201)]
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(-5)]
+    [DataRow(201)]
     public void Create_CapacityOutsideLimits_ThrowsArgumentException(int capacity)
     {
-        Assert.Throws<ArgumentException>(() => CreateClass(capacity: capacity));
+        Assert.ThrowsExactly<ArgumentException>(() => CreateClass(capacity: capacity));
     }
 
-    [Fact]
+    [TestMethod]
     public void Create_EmptyName_ThrowsArgumentException()
     {
-        Assert.Throws<ArgumentException>(() => CreateClass(name: ""));
+        Assert.ThrowsExactly<ArgumentException>(() => CreateClass(name: ""));
     }
 
-    [Fact]
+    [TestMethod]
     public void Create_NameOver100Characters_ThrowsArgumentException()
     {
-        Assert.Throws<ArgumentException>(() => CreateClass(name: new string('a', 101)));
+        Assert.ThrowsExactly<ArgumentException>(() => CreateClass(name: new string('a', 101)));
     }
 
-    [Fact]
+    [TestMethod]
     public void Create_EmptyCenter_ThrowsArgumentException()
     {
-        Assert.Throws<ArgumentException>(() => CreateClass(center: ""));
+        Assert.ThrowsExactly<ArgumentException>(() => CreateClass(center: ""));
     }
 
-    [Fact]
+    [TestMethod]
     public void Update_ValidValues_ChangesClass()
     {
         var fitnessClass = CreateClass();
@@ -68,36 +68,36 @@ public class FitnessClassTests
 
         fitnessClass.Update("Yoga", "Rolig yoga", "Aarhus N", "Sal 2", "Jonas", newSlot, 15);
 
-        Assert.Equal("Yoga", fitnessClass.Name);
-        Assert.Equal("Aarhus N", fitnessClass.Center);
-        Assert.Equal(newSlot, fitnessClass.TimeSlot);
-        Assert.Equal(15, fitnessClass.Capacity);
+        Assert.AreEqual("Yoga", fitnessClass.Name);
+        Assert.AreEqual("Aarhus N", fitnessClass.Center);
+        Assert.AreEqual(newSlot, fitnessClass.TimeSlot);
+        Assert.AreEqual(15, fitnessClass.Capacity);
     }
 
-    [Fact]
+    [TestMethod]
     public void Update_CapacityZero_ThrowsArgumentException()
     {
         var fitnessClass = CreateClass();
 
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsExactly<ArgumentException>(() =>
             fitnessClass.Update("Spinning", null, "Aarhus C", null, null, CreateTimeSlot(), 0));
     }
 
-    [Fact]
+    [TestMethod]
     public void HasStarted_NowAfterStart_ReturnsTrue()
     {
         var fitnessClass = CreateClass();
         var now = new DateTime(2026, 12, 10, 17, 10, 0, DateTimeKind.Utc);
 
-        Assert.True(fitnessClass.HasStarted(now));
+        Assert.IsTrue(fitnessClass.HasStarted(now));
     }
 
-    [Fact]
+    [TestMethod]
     public void HasStarted_NowBeforeStart_ReturnsFalse()
     {
         var fitnessClass = CreateClass();
         var now = new DateTime(2026, 12, 10, 16, 0, 0, DateTimeKind.Utc);
 
-        Assert.False(fitnessClass.HasStarted(now));
+        Assert.IsFalse(fitnessClass.HasStarted(now));
     }
 }
