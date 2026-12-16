@@ -42,7 +42,7 @@ public class ClassesController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Trainer")]
     public async Task<ActionResult<FitnessClassResponse>> Create(CreateClassRequest request)
     {
         try
@@ -63,7 +63,7 @@ public class ClassesController : ControllerBase
     }
 
     [HttpPut("{classId}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Trainer")]
     public async Task<ActionResult<FitnessClassResponse>> Update(string classId, CreateClassRequest request)
     {
         var fitnessClass = await _repository.GetByIdAsync(classId);
@@ -88,7 +88,7 @@ public class ClassesController : ControllerBase
     }
 
     [HttpDelete("{classId}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Trainer")]
     public async Task<IActionResult> Delete(string classId)
     {
         var deleted = await _repository.DeleteAsync(classId);
