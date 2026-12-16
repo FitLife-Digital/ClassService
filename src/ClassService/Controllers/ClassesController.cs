@@ -12,10 +12,14 @@ namespace ClassService.Controllers;
 public class ClassesController : ControllerBase
 {
     private readonly IFitnessClassRepository _repository;
+    private readonly ILogger<ClassesController> _logger;
 
-    public ClassesController(IFitnessClassRepository repository)
+    public ClassesController(
+        IFitnessClassRepository repository,
+        ILogger<ClassesController> logger)
     {
         _repository = repository;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -47,6 +51,9 @@ public class ClassesController : ControllerBase
                 request.Room, request.TrainerName, ToTimeSlot(request.TimeSlot), request.Capacity);
 
             await _repository.AddAsync(fitnessClass);
+
+            _logger.LogInformation("Class created successfully");
+
             return CreatedAtAction(nameof(GetById), new { classId = fitnessClass.Id }, ToResponse(fitnessClass));
         }
         catch (ArgumentException ex)
@@ -74,6 +81,9 @@ public class ClassesController : ControllerBase
         }
 
         await _repository.UpdateAsync(fitnessClass);
+
+        _logger.LogInformation("Class updated successfully");
+
         return Ok(ToResponse(fitnessClass));
     }
 
@@ -84,6 +94,8 @@ public class ClassesController : ControllerBase
         var deleted = await _repository.DeleteAsync(classId);
         if (!deleted)
             return ClassNotFound(classId);
+
+        _logger.LogInformation("Class deleted successfully");
 
         return NoContent();
     }
@@ -99,6 +111,8 @@ public class ClassesController : ControllerBase
 
     private ObjectResult ClassNotFound(string classId)
     {
+        _logger.LogWarning("Class not found");
+
         var problem = new ProblemDetails
         {
             Type = "https://fitlife.dk/errors/class-not-found",
@@ -112,6 +126,8 @@ public class ClassesController : ControllerBase
 
     private ObjectResult ValidationError(string message)
     {
+        _logger.LogWarning("Invalid class request");
+
         var problem = new ProblemDetails
         {
             Title = "Ugyldig request",
